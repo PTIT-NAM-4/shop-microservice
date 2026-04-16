@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
+import AiChatbot from './components/AiChatbot';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
 import ProductDetailPage from './pages/ProductDetailPage';
@@ -33,6 +34,8 @@ export default function App() {
             <footer style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 80, padding: '32px 0', textAlign: 'center', color: 'var(--text-muted)', fontSize: 13 }}>
               <p>© 2025 TechStore — Điện thoại & Laptop Cao Cấp</p>
             </footer>
+            {/* Tích hợp Chatbot toàn cục */}
+            <AiChatbot />
           </div>
         </CartProvider>
       </AuthProvider>

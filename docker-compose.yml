@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   # ─── Databases ───────────────────────────────────────────────────────────────
@@ -113,6 +112,205 @@ services:
       timeout: 5s
       retries: 10
 
+
+
+  postgres-order:
+    image: postgres:15
+    container_name: postgres-order
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5436:5432"
+    volumes:
+      - order_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-payment:
+    image: postgres:15
+    container_name: postgres-payment
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5437:5432"
+    volumes:
+      - payment_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-notification:
+    image: postgres:15
+    container_name: postgres-notification
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5438:5432"
+    volumes:
+      - notification_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-catalog:
+    image: postgres:15
+    container_name: postgres-catalog
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5439:5432"
+    volumes:
+      - catalog_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-review:
+    image: postgres:15
+    container_name: postgres-review
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: review_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5440:5432"
+    volumes:
+      - review_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-inventory:
+    image: postgres:15
+    container_name: postgres-inventory
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5441:5432"
+    volumes:
+      - inventory_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-shipping:
+    image: postgres:15
+    container_name: postgres-shipping
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shipping_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5442:5432"
+    volumes:
+      - shipping_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-promotion:
+    image: postgres:15
+    container_name: postgres-promotion
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: promotion_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5443:5432"
+    volumes:
+      - promotion_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-search:
+    image: postgres:15
+    container_name: postgres-search
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: search_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5444:5432"
+    volumes:
+      - search_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-recommendation:
+    image: postgres:15
+    container_name: postgres-recommendation
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: recommendation_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5445:5432"
+    volumes:
+      - recommendation_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres-ai:
+    image: postgres:15
+    container_name: postgres-ai
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ai_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5446:5432"
+    volumes:
+      - ai_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   # ─── Backend Services ─────────────────────────────────────────────────────────
 
   mobile-service:
@@ -214,6 +412,183 @@ services:
       postgres-cart:
         condition: service_healthy
 
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    restart: unless-stopped
+    ports:
+      - "8007:8000"
+    environment:
+      DB_HOST: postgres-order
+      DB_NAME: order_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-order:
+        condition: service_healthy
+
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    restart: unless-stopped
+    ports:
+      - "8008:8000"
+    environment:
+      DB_HOST: postgres-payment
+      DB_NAME: payment_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-payment:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    restart: unless-stopped
+    ports:
+      - "8009:8000"
+    environment:
+      DB_HOST: postgres-notification
+      DB_NAME: notification_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-notification:
+        condition: service_healthy
+
+  catalog-service:
+    build: ./catalog-service
+    container_name: catalog-service
+    restart: unless-stopped
+    ports:
+      - "8010:8000"
+    environment:
+      DB_HOST: postgres-catalog
+      DB_NAME: catalog_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-catalog:
+        condition: service_healthy
+
+  review-service:
+    build: ./review-service
+    container_name: review-service
+    restart: unless-stopped
+    ports:
+      - "8011:8000"
+    environment:
+      DB_HOST: postgres-review
+      DB_NAME: review_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-review:
+        condition: service_healthy
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    restart: unless-stopped
+    ports:
+      - "8012:8000"
+    environment:
+      DB_HOST: postgres-inventory
+      DB_NAME: inventory_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-inventory:
+        condition: service_healthy
+
+  shipping-service:
+    build: ./shipping-service
+    container_name: shipping-service
+    restart: unless-stopped
+    ports:
+      - "8013:8000"
+    environment:
+      DB_HOST: postgres-shipping
+      DB_NAME: shipping_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-shipping:
+        condition: service_healthy
+
+  promotion-service:
+    build: ./promotion-service
+    container_name: promotion-service
+    restart: unless-stopped
+    ports:
+      - "8014:8000"
+    environment:
+      DB_HOST: postgres-promotion
+      DB_NAME: promotion_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-promotion:
+        condition: service_healthy
+
+  search-service:
+    build: ./search-service
+    container_name: search-service
+    restart: unless-stopped
+    ports:
+      - "8015:8000"
+    environment:
+      DB_HOST: postgres-search
+      DB_NAME: search_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-search:
+        condition: service_healthy
+
+  recommendation-service:
+    build: ./recommendation-service
+    container_name: recommendation-service
+    restart: unless-stopped
+    ports:
+      - "8016:8000"
+    environment:
+      DB_HOST: postgres-recommendation
+      DB_NAME: recommendation_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: app.settings
+    depends_on:
+      postgres-recommendation:
+        condition: service_healthy
+
+  ai-advisor-service:
+    build: ./ecommerce_ai
+    container_name: ai-advisor-service
+    restart: unless-stopped
+    ports:
+      - "8017:8000"
+    environment:
+      DB_HOST: postgres-ai
+      DB_NAME: ai_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      DJANGO_SETTINGS_MODULE: settings
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-dummy_key}
+    depends_on:
+      postgres-ai:
+        condition: service_healthy
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
@@ -228,6 +603,17 @@ services:
       DESKTOP_SERVICE_URL: http://desktop-service:8000
       CLOTHES_SERVICE_URL: http://clothes-service:8000
       CART_SERVICE_URL: http://cart-service:8000
+      ORDER_SERVICE_URL: http://order-service:8000
+      PAYMENT_SERVICE_URL: http://payment-service:8000
+      NOTIFICATION_SERVICE_URL: http://notification-service:8000
+      CATALOG_SERVICE_URL: http://catalog-service:8000
+      REVIEW_SERVICE_URL: http://review-service:8000
+      INVENTORY_SERVICE_URL: http://inventory-service:8000
+      SHIPPING_SERVICE_URL: http://shipping-service:8000
+      PROMOTION_SERVICE_URL: http://promotion-service:8000
+      SEARCH_SERVICE_URL: http://search-service:8000
+      RECOMMENDATION_SERVICE_URL: http://recommendation-service:8000
+      AI_ADVISOR_SERVICE_URL: http://ai-advisor-service:8000
     depends_on:
       - customer-service
       - staff-service
@@ -235,6 +621,17 @@ services:
       - desktop-service
       - clothes-service
       - cart-service
+      - order-service
+      - payment-service
+      - notification-service
+      - catalog-service
+      - review-service
+      - inventory-service
+      - shipping-service
+      - promotion-service
+      - search-service
+      - recommendation-service
+      - ai-advisor-service
 
   frontend:
     build: ./frontend
@@ -254,3 +651,14 @@ volumes:
   desktop_pg_data:
   clothes_pg_data:
   cart_pg_data:
+  ai_pg_data:
+  order_pg_data:
+  payment_pg_data:
+  notification_pg_data:
+  catalog_pg_data:
+  review_pg_data:
+  inventory_pg_data:
+  shipping_pg_data:
+  promotion_pg_data:
+  search_pg_data:
+  recommendation_pg_data:

@@ -428,3 +428,22 @@ def update_order_status(request, order_id):
         return Response(r.json(), status=r.status_code)
     except requests.RequestException as e:
         return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+# ─── AI ───────────────────────────────────────────────────────────────────────
+
+AI_ADVISOR_SERVICE = getattr(settings, 'AI_ADVISOR_SERVICE_URL', 'http://ai-advisor-service:8000')
+
+@api_view(['POST'])
+def ai_chat(request):
+    # Pass along header if logged in (optional depending on ai logic)
+    headers = {}
+    uid = _get_customer_id(request)
+    if uid:
+        headers['X-Customer-Id'] = str(uid)
+        
+    try:
+        r = requests.post(f"{AI_ADVISOR_SERVICE}/ai_advisor/chat/", json=request.data, headers=headers, timeout=REQUEST_TIMEOUT*3)
+        return Response(r.json(), status=r.status_code)
+    except requests.RequestException as e:
+        return Response({'error': str(e)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
